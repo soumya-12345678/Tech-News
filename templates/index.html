@@ -1,229 +1,314 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>AI & Tech News Portal</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --card-bg: #ffffff;
-      --primary: #0057ff;
-      --gradient: linear-gradient(135deg, #0057ff, #00c6ff);
-      --text: #1e293b;
-      --muted: #64748b;
-      --shadow: rgba(0, 0, 0, 0.1);
-    }
+    <meta charset="UTF-8">
+    <title>AI-based Real-Time Tech News Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    body.dark {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --shadow: rgba(255, 255, 255, 0.05);
-      --gradient: linear-gradient(135deg, #2563eb, #0ea5e9);
-    }
+    <!-- Simple CSS to make it look nice -->
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
 
-    * {
-      box-sizing: border-box;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
+        header {
+            padding: 20px 30px;
+            background: #020617;
+            border-bottom: 1px solid #1f2937;
+        }
 
-    body {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+        }
 
-    /* Header */
-    header {
-      background: var(--gradient);
-      color: white;
-      padding: 20px 40px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 4px 10px var(--shadow);
-    }
+        .subtitle {
+            font-size: 14px;
+            color: #9ca3af;
+        }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.8rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+        .container {
+            max-width: 1100px;
+            margin: 20px auto 40px;
+            padding: 0 16px;
+        }
 
-    header h1 span {
-      font-size: 2rem;
-    }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            background: #020617;
+            border-radius: 10px;
+            border: 1px solid #1f2937;
+        }
 
-    /* Filter + Toggle container */
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
+        .filters label {
+            font-size: 14px;
+            color: #e5e7eb;
+        }
 
-    .filter-container select {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: none;
-      font-size: 15px;
-      outline: none;
-      background: white;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease-in-out;
-    }
+        .filters input[type="text"],
+        .filters select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #4b5563;
+            background: #020617;
+            color: #e5e7eb;
+            font-size: 14px;
+        }
 
-    body.dark .filter-container select {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-    }
+        .filters button {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: none;
+            background: #10b981;
+            color: #022c22;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
 
-    .filter-container select:hover {
-      background: #e0e7ff;
-    }
+        .filters button:hover {
+            filter: brightness(1.1);
+        }
 
-    body.dark .filter-container select:hover {
-      background: #334155;
-    }
+        .stats {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
 
-    /* Dark mode toggle */
-    .toggle-btn {
-      background: transparent;
-      border-radius:50%;
-      border-style: hidden;
-      width: 38px;
-      height: 38px;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease;
-    }
+        .news-grid {
+            display: grid;
+            gap: 14px;
+        }
 
-    .toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-    }
+        .card {
+            background: #020617;
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid #1f2937;
+        }
 
-    /* News Grid */
-    .news-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-      padding: 40px;
-    }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: flex-start;
+        }
 
-    .news-card {
-      background: var(--card-bg);
-      padding: 20px;
-      border-radius: 14px;
-      box-shadow: 0 6px 16px var(--shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 6px;
+            color: #e5e7eb;
+        }
 
-    .news-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 20px var(--shadow);
-    }
+        .card-meta {
+            font-size: 12px;
+            color: #9ca3af;
+        }
 
-    .news-card h3 {
-      margin-top: 0;
-      color: var(--primary);
-      font-size: 1.1rem;
-    }
+        .ai-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0 4px;
+            align-items: center;
+        }
 
-    .news-card p {
-      font-size: 0.95rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
+        .sentiment-badge {
+            padding: 2px 8px;
+            font-size: 11px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
 
-    .news-card a {
-      text-decoration: none;
-      color: var(--primary);
-      font-weight: 500;
-    }
+        .sentiment-badge.Positive {
+            background: #14532d;
+            color: #bbf7d0;
+        }
 
-    footer {
-      text-align: center;
-      padding: 15px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+        .sentiment-badge.Neutral {
+            background: #111827;
+            color: #e5e7eb;
+        }
 
-    @media (max-width: 768px) {
-      header {
-        flex-direction: column;
-        gap: 10px;
-        text-align: center;
-      }
-      .top-controls {
-        flex-direction: column;
-      }
-    }
-  </style>
+        .sentiment-badge.Negative {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .entities {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .entity-tag {
+            display: inline-block;
+            margin-right: 6px;
+            margin-bottom: 2px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #020617;
+            border: 1px solid #374151;
+        }
+
+        .summary {
+            margin-top: 6px;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #d1d5db;
+        }
+
+        .card-footer {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .card-footer a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .card-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 10px;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .card-header {
+                flex-direction: column;
+            }
+            .filters {
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <h1><span>🤖</span> AI & Software News</h1>
-    <div class="top-controls">
-      <div class="filter-container">
-        <form method="get" action="/">
-          <select name="filter" onchange="this.form.submit()">
-            <option value="All" {% if selected_filter == 'All' %}selected{% endif %}>All News</option>
-            <option value="AI" {% if selected_filter == 'AI' %}selected{% endif %}>AI</option>
-            <option value="Software" {% if selected_filter == 'Software' %}selected{% endif %}>Software</option>
-            <option value="Startup" {% if selected_filter == 'Startup' %}selected{% endif %}>Startups</option>
-            <option value="India" {% if selected_filter == 'India' %}selected{% endif %}>Indian Tech</option>
-          </select>
-        </form>
-      </div>
-      <button class="toggle-btn" id="themeToggle">🌙</button>
-    </div>
-  </header>
-
-  <main>
-    {% if news %}
-      <div class="news-grid">
-        {% for item in news %}
-        <div class="news-card">
-          <h3><a href="{{ item.link }}" target="_blank">{{ item.title }}</a></h3>
-          <p>{{ item.summary }}</p>
-          <p><b>Source:</b> {{ item.source }}<br><b>Published:</b> {{ item.published }}</p>
+    <header>
+        <div class="title">AI-based Real-Time Tech News Platform</div>
+        <div class="subtitle">
+            Curated tech & AI headlines, enriched with AI-powered sentiment and entity insights.
         </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p style="text-align:center; padding: 50px; font-size: 1.1rem;">No news found. Try another filter or refresh later.</p>
-    {% endif %}
-  </main>
+    </header>
 
-  <footer>© {{ now().year if now else '2025' }} AI & Tech News Portal — Curated for Developers 🚀</footer>
+    <div class="container">
 
-  <script>
-    // 🌙 Dark mode toggle logic
-    const toggleBtn = document.getElementById("themeToggle");
-    const currentTheme = localStorage.getItem("theme");
+        <!-- 🔍 Filters -->
+        <form method="get" class="filters">
+            <div>
+                <label for="filter">Keyword / Entity:</label><br>
+                <input
+                    type="text"
+                    name="filter"
+                    id="filter"
+                    placeholder="e.g. OpenAI, Google, Startup, India..."
+                    value="{{ '' if selected_filter == 'All' else selected_filter }}"
+                >
+            </div>
 
-    if (currentTheme === "dark") {
-      document.body.classList.add("dark");
-      toggleBtn.textContent = "☀️";
-    }
+            <div>
+                <label for="sentiment">Sentiment:</label><br>
+                <select name="sentiment" id="sentiment">
+                    <option value="All" {% if sentiment_filter == 'All' %}selected{% endif %}>All</option>
+                    <option value="Positive" {% if sentiment_filter == 'Positive' %}selected{% endif %}>Positive</option>
+                    <option value="Neutral" {% if sentiment_filter == 'Neutral' %}selected{% endif %}>Neutral</option>
+                    <option value="Negative" {% if sentiment_filter == 'Negative' %}selected{% endif %}>Negative</option>
+                </select>
+            </div>
 
-    toggleBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      const theme = document.body.classList.contains("dark") ? "dark" : "light";
-      toggleBtn.textContent = theme === "dark" ? "☀️" : "🌙";
-      localStorage.setItem("theme", theme);
-    });
-  </script>
+            <div>
+                <button type="submit">Apply Filters</button>
+            </div>
+        </form>
+
+        <!-- Small stats line -->
+        <div class="stats">
+            Showing <strong>{{ news|length }}</strong> articles
+            {% if selected_filter != 'All' and selected_filter.strip() != '' %}
+                matching "<strong>{{ selected_filter }}</strong>"
+            {% endif %}
+            {% if sentiment_filter != 'All' %}
+                with <strong>{{ sentiment_filter }}</strong> sentiment
+            {% endif %}
+        </div>
+
+        <!-- 📰 News List -->
+        {% if news and news|length > 0 %}
+            <div class="news-grid">
+                {% for item in news %}
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">{{ item.title }}</h2>
+                                <div class="card-meta">
+                                    {{ item.source or 'Unknown Source' }}
+                                    &middot;
+                                    {{ item.published or '' }}
+                                </div>
+                            </div>
+
+                            <!-- AI meta: sentiment badge -->
+                            <div class="ai-meta">
+                                {% if item.sentiment %}
+                                    <span class="sentiment-badge {{ item.sentiment }}">
+                                        {{ item.sentiment }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- AI entities -->
+                        {% if item.entities %}
+                            <div class="entities">
+                                🔑 Key Entities:
+                                <br>
+                                {% for ent in item.entities.split(',') %}
+                                    {% if ent.strip() %}
+                                        <span class="entity-tag">{{ ent.strip() }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Summary -->
+                        <p class="summary">
+                            {{ item.summary }}
+                        </p>
+
+                        <div class="card-footer">
+                            <span>AI-enhanced: Sentiment & Entity Extraction</span>
+                            <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
+                                Read full article →
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No articles found for the selected filters.<br>
+                Try clearing filters or searching with a different keyword.
+            </div>
+        {% endif %}
+    </div>
 </body>
 </html>
