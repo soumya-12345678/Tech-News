@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>🔥 Trending Indian Tech Alerts</h2>
+<p>Most read and important technology topics in India.</p>
+
+{% if trending %}
+    {% for item in trending %}
+        <div class="card">
+            {{ item | title }}
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No trending alerts yet.</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Student News Corner</h2>
+<p>Placements, internships, hiring & startup opportunities.</p>
+
+{% if student_articles %}
+    {% for article in student_articles %}
+        <div class="card">
+            {{ article }}
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No student-related news available.</p>
+{% endif %}
+
+{% endblock %}

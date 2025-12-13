@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="section-title">Latest Tech News</h2>
+
+<div class="news-grid">
+    {% for item in news %}
+    <div class="news-card">
+        <h3>{{ item.title }}</h3>
+        <p class="summary-text">{{ item.summary }}</p>
+
+        <div class="card-actions">
+            <a href="{{ item.link }}" target="_blank">Read Full →</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

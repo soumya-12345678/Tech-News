@@ -1,138 +1,129 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>AI-based Real-Time Tech News Platform</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
+{% block content %}
 
-    <style>
-        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 0; background: #0f172a; color: #e5e7eb; }
-        header { padding: 16px 20px; background: #020617; border-bottom: 1px solid #1f2937; }
-        .header-inner { display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:0 auto; }
-        .title { font-size: 20px; font-weight:700; }
-        .subtitle { font-size:12px; color:#9ca3af; margin-top:4px; }
-        nav a { color:#9ca3af; margin-left:14px; text-decoration:none; }
-        nav a.active { color:#38bdf8; font-weight:600; }
-
-        .container { max-width:1100px; margin:18px auto; padding:0 16px; }
-        .filters { display:flex; gap:12px; align-items:center; margin-bottom:14px; background:#020617; padding:10px; border-radius:8px; border:1px solid #1f2937; }
-        .filters input, .filters select { padding:6px 8px; border-radius:6px; background:#020617; border:1px solid #374151; color:#e5e7eb; }
-        .filters button { background:#10b981; border:none; color:#022c22; padding:6px 10px; border-radius:6px; cursor:pointer; }
-
-        .news-grid { display:grid; gap:12px; }
-        .card { background:#020617; padding:12px; border-radius:8px; border:1px solid #1f2937; }
-        .card-title { font-weight:600; margin:0 0 6px 0; }
-        .card-meta { font-size:12px; color:#9ca3af; margin-bottom:8px; }
-        .entities { font-size:12px; color:#9ca3af; margin-top:4px; }
-        .entity-tag { display:inline-block; padding:2px 8px; margin-right:6px; border-radius:999px; background:#020617; border:1px solid #374151; font-size:12px; color:#9ca3af; }
-
-        .ai-meta { display:flex; align-items:center; gap:8px; }
-        .sentiment-badge { padding:2px 8px; border-radius:999px; font-weight:600; font-size:12px; }
-        .sentiment-badge.Positive { background:#14532d; color:#bbf7d0; }
-        .sentiment-badge.Neutral { background:#111827; color:#e5e7eb; }
-        .sentiment-badge.Negative { background:#7f1d1d; color:#fecaca; }
-
-        .student-badge { display:inline-block; padding:2px 8px; border-radius:999px; background:#0b61a4; color:#dbeafe; font-weight:600; font-size:12px; margin-left:6px; }
-
-        .summary { margin-top:8px; color:#d1d5db; }
-
-        .card-footer { margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#9ca3af; }
-        .card-footer a { color:#38bdf8; text-decoration:none; }
-        .empty-state { text-align:center; color:#9ca3af; padding:40px; }
-
-        @media (max-width:640px) {
-            .header-inner { flex-direction:column; align-items:flex-start; gap:8px; }
-            .filters { flex-direction:column; align-items:flex-start; }
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <div class="header-inner">
-            <div>
-                <div class="title">AI-based Real-Time Tech News Platform</div>
-                <div class="subtitle">Curated tech headlines, enriched with AI sentiment, entities & summaries.</div>
+<div class="dashboard-grid">
+    
+    <aside class="sidebar left-sidebar">
+        <div class="sidebar-card profile-card">
+            <div class="avatar">{{ user_stats.username[0] | upper }}</div>
+            <h3>{{ user_stats.username }}</h3>
+            <p class="email-text">{{ user_stats.email }}</p>
+            <div class="stat-box">
+                <span class="stat-label">Read Count</span>
+                <span class="stat-value">{{ user_stats.read_count }}</span>
             </div>
-            <nav>
-                <a href="/" class="{% if request.path == '/' %}active{% endif %}">All News</a>
-                <a href="/students" class="{% if request.path.startswith('/students') %}active{% endif %}">Student News</a>
-            </nav>
         </div>
-    </header>
 
-    <div class="container">
-        <form method="get" class="filters">
-            <div>
-                <label for="filter">Keyword / Entity:</label><br>
-                <input type="text" id="filter" name="filter" placeholder="OpenAI, internship, placement..." value="{{ selected_filter if selected_filter and selected_filter != 'All' else '' }}">
-            </div>
-
-            <div>
-                <label for="sentiment">Sentiment:</label><br>
-                <select id="sentiment" name="sentiment">
+        <div class="sidebar-card">
+            <h4>🔍 Search & Filter</h4>
+            <form method="get" class="filter-form">
+                <div class="search-box">
+                    <input type="text" name="filter" placeholder="Search topics..." value="{{ selected_filter }}">
+                    <button type="submit" class="search-btn">Go</button>
+                </div>
+                
+                <label class="filter-label">Sentiment:</label>
+                <select name="sentiment" onchange="this.form.submit()">
                     <option value="All" {% if sentiment_filter == 'All' %}selected{% endif %}>All</option>
                     <option value="Positive" {% if sentiment_filter == 'Positive' %}selected{% endif %}>Positive</option>
                     <option value="Neutral" {% if sentiment_filter == 'Neutral' %}selected{% endif %}>Neutral</option>
                     <option value="Negative" {% if sentiment_filter == 'Negative' %}selected{% endif %}>Negative</option>
                 </select>
-            </div>
+            </form>
+            <a href="/home" class="reset-link">Reset Filters</a>
+        </div>
+    </aside>
 
-            <div>
-                <button type="submit">Apply Filters</button>
-            </div>
-        </form>
-
-        <div class="stats">
-            Showing <strong>{{ news|length }}</strong> articles
-            {% if selected_filter and selected_filter != 'All' %}
-                matching "<strong>{{ selected_filter }}</strong>"
-            {% endif %}
-            {% if sentiment_filter and sentiment_filter != 'All' %}
-                with <strong>{{ sentiment_filter }}</strong> sentiment
-            {% endif %}
+    <section class="feed-section">
+        <div class="feed-header">
+            <h2>
+                {% if student_view %} 🎓 Student Corner
+                {% else %} 📰 Tech News Feed
+                {% endif %}
+            </h2>
+            <span class="feed-count">{{ news|length }} Articles</span>
         </div>
 
-        {% if news and news|length > 0 %}
-            <div class="news-grid">
-                {% for item in news %}
-                    <article class="card">
-                        <div>
-                            <div class="card-title">{{ item.title }}</div>
-                            <div class="card-meta">{{ item.source or 'Unknown Source' }} · {{ item.published or '' }}</div>
+        {% if news %}
+            {% for item in news %}
+            <article class="news-card">
+                <div class="news-meta">
+                    <span class="source">{{ item.source }}</span>
+                    <span class="date">{{ item.published.strftime('%d %b, %H:%M') if item.published else '' }}</span>
+                </div>
+                
+                <h3 class="news-title">{{ item.title }}</h3>
+                
+                <div class="tags-container">
+                    {% if item.sentiment %}
+                        <span class="tag sentiment-{{ item.sentiment.lower() }}">{{ item.sentiment }}</span>
+                    {% endif %}
+                    {% if item.is_student_news %}
+                        <span class="tag student-tag">Student</span>
+                    {% endif %}
+                </div>
 
-                            <div class="ai-meta">
-                                {% if item.sentiment %}
-                                    <span class="sentiment-badge {{ item.sentiment }}">{{ item.sentiment }}</span>
-                                {% endif %}
-                                {% if item.is_student_news %}
-                                    <span class="student-badge">Student</span>
-                                {% endif %}
-                            </div>
+                <p class="news-summary">{{ item.summary }}</p>
 
-                            {% if item.entities %}
-                                <div class="entities">
-                                    🔑 Key Entities:
-                                    {% for ent in item.entities.split(',') %}
-                                        {% if ent %}
-                                            <span class="entity-tag">{{ ent.strip() }}</span>
-                                        {% endif %}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
+                {% if item.entities %}
+                <div class="entities-row">
+                    <span>Keywords:</span>
+                    {% for ent in item.entities.split(',')[:3] %}
+                        <span class="entity">{{ ent.strip() }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
 
-                            <p class="summary">{{ item.summary }}</p>
-                        </div>
+                <a href="{{ url_for('read_article', title=item.title, url=item.link) }}" target="_blank" class="read-btn">
+                    Read Article →
+                </a>
+            </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>No articles found. Try clearing your filters.</p>
+            </div>
+        {% endif %}
+    </section>
 
-                        <div class="card-footer">
-                            <div>AI-enhanced: sentiment & entities</div>
-                            <div><a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Read full article →</a></div>
-                        </div>
-                    </article>
+    <aside class="sidebar right-sidebar">
+        
+        {% if trending and not student_view %}
+        <div class="sidebar-card">
+            <h4 class="alert-title">🔥 Trending Now</h4>
+            <div class="trending-list">
+                {% for topic in trending %}
+                    <span class="trend-item"># {{ topic }}</span>
                 {% endfor %}
             </div>
-        {% else %}
-            <div class="empty-state">No articles found for the selected filters.</div>
+        </div>
         {% endif %}
-    </div>
-</body>
-</html>
+
+        {% if not student_view %}
+        <div class="sidebar-card reco-card">
+            <h4>⚡ Recommended</h4>
+            
+            {% if user_stats.read_count < 2 %}
+                <p class="small-text"><i>Start reading articles to get personalized suggestions! Showing popular news:</i></p>
+            {% else %}
+                <p class="small-text"><i>Picked based on your reading history:</i></p>
+            {% endif %}
+
+            <div class="reco-list">
+                {% if recommendations %}
+                    {% for item in recommendations %}
+                    <a href="{{ url_for('read_article', title=item.title, url=item.link) }}" target="_blank" class="reco-link">
+                        {{ item.title }}
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <p class="small-text">No recommendations yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </aside>
+</div>
+
+{% endblock %}

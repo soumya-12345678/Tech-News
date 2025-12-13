@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Recommended for You</h2>
+<p>Based on your reading history and interests.</p>
+
+{% if recommendations %}
+    {% for item in recommendations %}
+        <div class="card">
+            {{ item }}
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No recommendations yet. Start reading articles.</p>
+{% endif %}
+
+{% endblock %}
