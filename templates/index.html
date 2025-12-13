@@ -5,229 +5,71 @@
     <title>AI-based Real-Time Tech News Platform</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Simple CSS to make it look nice -->
     <style>
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #0f172a;
-            color: #e5e7eb;
-        }
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 0; background: #0f172a; color: #e5e7eb; }
+        header { padding: 16px 20px; background: #020617; border-bottom: 1px solid #1f2937; }
+        .header-inner { display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:0 auto; }
+        .title { font-size: 20px; font-weight:700; }
+        .subtitle { font-size:12px; color:#9ca3af; margin-top:4px; }
+        nav a { color:#9ca3af; margin-left:14px; text-decoration:none; }
+        nav a.active { color:#38bdf8; font-weight:600; }
 
-        header {
-            padding: 20px 30px;
-            background: #020617;
-            border-bottom: 1px solid #1f2937;
-        }
+        .container { max-width:1100px; margin:18px auto; padding:0 16px; }
+        .filters { display:flex; gap:12px; align-items:center; margin-bottom:14px; background:#020617; padding:10px; border-radius:8px; border:1px solid #1f2937; }
+        .filters input, .filters select { padding:6px 8px; border-radius:6px; background:#020617; border:1px solid #374151; color:#e5e7eb; }
+        .filters button { background:#10b981; border:none; color:#022c22; padding:6px 10px; border-radius:6px; cursor:pointer; }
 
-        .title {
-            font-size: 24px;
-            font-weight: 700;
-        }
+        .news-grid { display:grid; gap:12px; }
+        .card { background:#020617; padding:12px; border-radius:8px; border:1px solid #1f2937; }
+        .card-title { font-weight:600; margin:0 0 6px 0; }
+        .card-meta { font-size:12px; color:#9ca3af; margin-bottom:8px; }
+        .entities { font-size:12px; color:#9ca3af; margin-top:4px; }
+        .entity-tag { display:inline-block; padding:2px 8px; margin-right:6px; border-radius:999px; background:#020617; border:1px solid #374151; font-size:12px; color:#9ca3af; }
 
-        .subtitle {
-            font-size: 14px;
-            color: #9ca3af;
-        }
+        .ai-meta { display:flex; align-items:center; gap:8px; }
+        .sentiment-badge { padding:2px 8px; border-radius:999px; font-weight:600; font-size:12px; }
+        .sentiment-badge.Positive { background:#14532d; color:#bbf7d0; }
+        .sentiment-badge.Neutral { background:#111827; color:#e5e7eb; }
+        .sentiment-badge.Negative { background:#7f1d1d; color:#fecaca; }
 
-        .container {
-            max-width: 1100px;
-            margin: 20px auto 40px;
-            padding: 0 16px;
-        }
+        .student-badge { display:inline-block; padding:2px 8px; border-radius:999px; background:#0b61a4; color:#dbeafe; font-weight:600; font-size:12px; margin-left:6px; }
 
-        .filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            margin-bottom: 20px;
-            padding: 12px 14px;
-            background: #020617;
-            border-radius: 10px;
-            border: 1px solid #1f2937;
-        }
+        .summary { margin-top:8px; color:#d1d5db; }
 
-        .filters label {
-            font-size: 14px;
-            color: #e5e7eb;
-        }
+        .card-footer { margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#9ca3af; }
+        .card-footer a { color:#38bdf8; text-decoration:none; }
+        .empty-state { text-align:center; color:#9ca3af; padding:40px; }
 
-        .filters input[type="text"],
-        .filters select {
-            padding: 6px 10px;
-            border-radius: 6px;
-            border: 1px solid #4b5563;
-            background: #020617;
-            color: #e5e7eb;
-            font-size: 14px;
-        }
-
-        .filters button {
-            padding: 7px 14px;
-            border-radius: 6px;
-            border: none;
-            background: #10b981;
-            color: #022c22;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .filters button:hover {
-            filter: brightness(1.1);
-        }
-
-        .stats {
-            font-size: 13px;
-            color: #9ca3af;
-            margin-bottom: 10px;
-        }
-
-        .news-grid {
-            display: grid;
-            gap: 14px;
-        }
-
-        .card {
-            background: #020617;
-            border-radius: 10px;
-            padding: 14px 16px;
-            border: 1px solid #1f2937;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            align-items: flex-start;
-        }
-
-        .card-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin: 0 0 6px;
-            color: #e5e7eb;
-        }
-
-        .card-meta {
-            font-size: 12px;
-            color: #9ca3af;
-        }
-
-        .ai-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 8px 0 4px;
-            align-items: center;
-        }
-
-        .sentiment-badge {
-            padding: 2px 8px;
-            font-size: 11px;
-            border-radius: 999px;
-            font-weight: 600;
-        }
-
-        .sentiment-badge.Positive {
-            background: #14532d;
-            color: #bbf7d0;
-        }
-
-        .sentiment-badge.Neutral {
-            background: #111827;
-            color: #e5e7eb;
-        }
-
-        .sentiment-badge.Negative {
-            background: #7f1d1d;
-            color: #fecaca;
-        }
-
-        .entities {
-            font-size: 11px;
-            color: #9ca3af;
-        }
-
-        .entity-tag {
-            display: inline-block;
-            margin-right: 6px;
-            margin-bottom: 2px;
-            padding: 2px 7px;
-            border-radius: 999px;
-            background: #020617;
-            border: 1px solid #374151;
-        }
-
-        .summary {
-            margin-top: 6px;
-            font-size: 14px;
-            line-height: 1.4;
-            color: #d1d5db;
-        }
-
-        .card-footer {
-            margin-top: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-        }
-
-        .card-footer a {
-            color: #38bdf8;
-            text-decoration: none;
-        }
-
-        .card-footer a:hover {
-            text-decoration: underline;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 10px;
-            color: #9ca3af;
-            font-size: 14px;
-        }
-
-        @media (max-width: 640px) {
-            .card-header {
-                flex-direction: column;
-            }
-            .filters {
-                align-items: flex-start;
-            }
+        @media (max-width:640px) {
+            .header-inner { flex-direction:column; align-items:flex-start; gap:8px; }
+            .filters { flex-direction:column; align-items:flex-start; }
         }
     </style>
 </head>
 <body>
     <header>
-        <div class="title">AI-based Real-Time Tech News Platform</div>
-        <div class="subtitle">
-            Curated tech & AI headlines, enriched with AI-powered sentiment and entity insights.
+        <div class="header-inner">
+            <div>
+                <div class="title">AI-based Real-Time Tech News Platform</div>
+                <div class="subtitle">Curated tech headlines, enriched with AI sentiment, entities & summaries.</div>
+            </div>
+            <nav>
+                <a href="/" class="{% if request.path == '/' %}active{% endif %}">All News</a>
+                <a href="/students" class="{% if request.path.startswith('/students') %}active{% endif %}">Student News</a>
+            </nav>
         </div>
     </header>
 
     <div class="container">
-
-        <!-- 🔍 Filters -->
         <form method="get" class="filters">
             <div>
                 <label for="filter">Keyword / Entity:</label><br>
-                <input
-                    type="text"
-                    name="filter"
-                    id="filter"
-                    placeholder="e.g. OpenAI, Google, Startup, India..."
-                    value="{{ '' if selected_filter == 'All' else selected_filter }}"
-                >
+                <input type="text" id="filter" name="filter" placeholder="OpenAI, internship, placement..." value="{{ selected_filter if selected_filter and selected_filter != 'All' else '' }}">
             </div>
 
             <div>
                 <label for="sentiment">Sentiment:</label><br>
-                <select name="sentiment" id="sentiment">
+                <select id="sentiment" name="sentiment">
                     <option value="All" {% if sentiment_filter == 'All' %}selected{% endif %}>All</option>
                     <option value="Positive" {% if sentiment_filter == 'Positive' %}selected{% endif %}>Positive</option>
                     <option value="Neutral" {% if sentiment_filter == 'Neutral' %}selected{% endif %}>Neutral</option>
@@ -240,74 +82,56 @@
             </div>
         </form>
 
-        <!-- Small stats line -->
         <div class="stats">
             Showing <strong>{{ news|length }}</strong> articles
-            {% if selected_filter != 'All' and selected_filter.strip() != '' %}
+            {% if selected_filter and selected_filter != 'All' %}
                 matching "<strong>{{ selected_filter }}</strong>"
             {% endif %}
-            {% if sentiment_filter != 'All' %}
+            {% if sentiment_filter and sentiment_filter != 'All' %}
                 with <strong>{{ sentiment_filter }}</strong> sentiment
             {% endif %}
         </div>
 
-        <!-- 📰 News List -->
         {% if news and news|length > 0 %}
             <div class="news-grid">
                 {% for item in news %}
                     <article class="card">
-                        <div class="card-header">
-                            <div>
-                                <h2 class="card-title">{{ item.title }}</h2>
-                                <div class="card-meta">
-                                    {{ item.source or 'Unknown Source' }}
-                                    &middot;
-                                    {{ item.published or '' }}
-                                </div>
-                            </div>
+                        <div>
+                            <div class="card-title">{{ item.title }}</div>
+                            <div class="card-meta">{{ item.source or 'Unknown Source' }} · {{ item.published or '' }}</div>
 
-                            <!-- AI meta: sentiment badge -->
                             <div class="ai-meta">
                                 {% if item.sentiment %}
-                                    <span class="sentiment-badge {{ item.sentiment }}">
-                                        {{ item.sentiment }}
-                                    </span>
+                                    <span class="sentiment-badge {{ item.sentiment }}">{{ item.sentiment }}</span>
+                                {% endif %}
+                                {% if item.is_student_news %}
+                                    <span class="student-badge">Student</span>
                                 {% endif %}
                             </div>
+
+                            {% if item.entities %}
+                                <div class="entities">
+                                    🔑 Key Entities:
+                                    {% for ent in item.entities.split(',') %}
+                                        {% if ent %}
+                                            <span class="entity-tag">{{ ent.strip() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <p class="summary">{{ item.summary }}</p>
                         </div>
 
-                        <!-- AI entities -->
-                        {% if item.entities %}
-                            <div class="entities">
-                                🔑 Key Entities:
-                                <br>
-                                {% for ent in item.entities.split(',') %}
-                                    {% if ent.strip() %}
-                                        <span class="entity-tag">{{ ent.strip() }}</span>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-
-                        <!-- Summary -->
-                        <p class="summary">
-                            {{ item.summary }}
-                        </p>
-
                         <div class="card-footer">
-                            <span>AI-enhanced: Sentiment & Entity Extraction</span>
-                            <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
-                                Read full article →
-                            </a>
+                            <div>AI-enhanced: sentiment & entities</div>
+                            <div><a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Read full article →</a></div>
                         </div>
                     </article>
                 {% endfor %}
             </div>
         {% else %}
-            <div class="empty-state">
-                No articles found for the selected filters.<br>
-                Try clearing filters or searching with a different keyword.
-            </div>
+            <div class="empty-state">No articles found for the selected filters.</div>
         {% endif %}
     </div>
 </body>

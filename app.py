@@ -1,99 +1,161 @@
-from flask import Flask, render_template, request 
+from flask import Flask, render_template, request
 from news_fetcher import fetch_rss_tech, fetch_news_api_tech
 import pandas as pd
 from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
-# Global cache to store news and the time it was fetched
+# In-memory cache
 CACHE = {"data": None, "timestamp": None}
-CACHE_DURATION = timedelta(minutes=40)
+CACHE_DURATION = timedelta(minutes=40)  # cache time
+
 
 def get_cached_news():
-    """
-    Returns cached news if valid, otherwise fetches fresh news,
-    combines RSS and API data, and updates the cache.
-    """
-    now = datetime.now()
-    
-    # Check if cache exists and is fresh
-    if CACHE["data"] is not None and CACHE["timestamp"] is not None:
-        if now - CACHE["timestamp"] < CACHE_DURATION:
-            print("✅ Returning cached news")
-            return CACHE["data"]
+    global CACHE
+    now = datetime.utcnow()
 
-    print("⏳ Fetching fresh news...")
-    # Fetch data
-    rss_df = fetch_rss_tech()
-    api_df = fetch_news_api_tech()
-    
-    # Combine DataFrames
-    dfs = []
-    if not rss_df.empty:
-        dfs.append(rss_df)
-    if not api_df.empty:
-        dfs.append(api_df)
-    
-    if dfs:
-        combined_df = pd.concat(dfs, ignore_index=True)
-        # Remove duplicates based on title
-        combined_df.drop_duplicates(subset=['title'], keep='first', inplace=True)
-        
-        # Sort by date (newest first) - Ensure 'published' is datetime here for sorting
-        if 'published' in combined_df.columns:
-            combined_df['published'] = pd.to_datetime(combined_df['published'], errors='coerce')
-            combined_df.sort_values(by='published', ascending=False, inplace=True)
+    if (
+        CACHE["data"] is not None
+        and isinstance(CACHE["data"], pd.DataFrame)
+        and not CACHE["data"].empty
+        and CACHE["timestamp"] is not None
+        and now - CACHE["timestamp"] < CACHE_DURATION
+    ):
+        print("Using cached news data.")
+        return CACHE["data"]
+
+    print("Fetching fresh news...")
+    try:
+        rss_df = fetch_rss_tech()
+    except Exception as e:
+        print("Error fetching RSS:", e)
+        rss_df = pd.DataFrame()
+
+    try:
+        api_df = fetch_news_api_tech()
+    except Exception as e:
+        print("Error fetching NewsAPI:", e)
+        api_df = pd.DataFrame()
+
+    # Concatenate safely
+    frames = []
+    if isinstance(rss_df, pd.DataFrame) and not rss_df.empty:
+        frames.append(rss_df)
+    if isinstance(api_df, pd.DataFrame) and not api_df.empty:
+        frames.append(api_df)
+
+    if frames:
+        combined_df = pd.concat(frames, ignore_index=True, sort=False)
     else:
         combined_df = pd.DataFrame()
 
-    # Update Cache
+    if not combined_df.empty:
+        # Ensure columns exist
+        if "title" in combined_df.columns:
+            combined_df = combined_df.drop_duplicates(subset="title", keep="first")
+
+        # Try convert published
+        if "published" in combined_df.columns:
+            combined_df['published'] = pd.to_datetime(combined_df['published'], errors='coerce')
+            combined_df = combined_df.dropna(subset=['published'])
+            combined_df = combined_df.sort_values(by='published', ascending=False)
+
+    # Save to cache
     CACHE["data"] = combined_df
     CACHE["timestamp"] = now
-    
+
     return combined_df
+
 
 @app.route('/')
 def home():
-    # Get filters from URL parameters
     selected_filter = request.args.get("filter", "All")
     sentiment_filter = request.args.get("sentiment", "All")
 
-    # Get data (cached or fresh)
-    df = get_cached_news()
-    
-    # Working copy to avoid modifying the cached dataframe
-    if not df.empty:
-        combined_df = df.copy()
-        
-        # ✅ FIX: Explicitly convert to datetime before using .dt accessor
-        if "published" in combined_df.columns:
-            combined_df["published"] = pd.to_datetime(combined_df["published"], errors='coerce')
-            combined_df["published"] = combined_df["published"].dt.strftime("%Y-%m-%d %H:%M")
+    combined_df = get_cached_news()
 
-        # 🔍 Keyword filter (search in summary + entities + title)
-        if selected_filter != "All" and selected_filter.strip() != "":
-            term = selected_filter.strip()
-            mask = (
-                combined_df["summary"].astype(str).str.contains(term, case=False, na=False) |
-                combined_df["entities"].astype(str).str.contains(term, case=False, na=False) |
-                combined_df["title"].astype(str).str.contains(term, case=False, na=False)
-            )
-            combined_df = combined_df[mask]
-
-        # 😊 Sentiment filter
-        if sentiment_filter != "All":
-            combined_df = combined_df[combined_df["sentiment"] == sentiment_filter]
-
-        news_items = combined_df.to_dict(orient="records")
-    else:
+    if combined_df is None or combined_df.empty:
         news_items = []
+    else:
+        df = combined_df.copy()
 
-    return render_template(
-        'index.html',
-        news=news_items,
-        selected_filter=selected_filter,
-        sentiment_filter=sentiment_filter
-    )
+        # Normalize sentiment column if present
+        if "sentiment" in df.columns:
+            df["sentiment"] = df["sentiment"].astype(str).str.strip().str.capitalize()
+
+        # Keyword/entity filter (search both summary and entities)
+        if selected_filter and selected_filter != "All":
+            mask = (
+                df["summary"].astype(str).str.contains(selected_filter, case=False, na=False) |
+                df["entities"].astype(str).str.contains(selected_filter, case=False, na=False)
+            )
+            df = df[mask]
+
+        # Sentiment filter
+        if sentiment_filter and sentiment_filter != "All":
+            sentiment_value = sentiment_filter.strip().capitalize()
+            df = df[df["sentiment"] == sentiment_value]
+
+        # Format published for display
+        if "published" in df.columns and pd.api.types.is_datetime64_any_dtype(df["published"]):
+            df["published"] = df["published"].dt.strftime("%Y-%m-%d %H:%M")
+
+        news_items = df.to_dict(orient="records")
+
+    return render_template('index.html',
+                           news=news_items,
+                           selected_filter=selected_filter,
+                           sentiment_filter=sentiment_filter)
+
+
+@app.route('/students')
+def students():
+    # Student-specific feed with same filter options
+    selected_filter = request.args.get("filter", "All")
+    sentiment_filter = request.args.get("sentiment", "All")
+
+    combined_df = get_cached_news()
+
+    if combined_df is None or combined_df.empty:
+        news_items = []
+    else:
+        df = combined_df.copy()
+
+        # Normalize sentiment
+        if "sentiment" in df.columns:
+            df["sentiment"] = df["sentiment"].astype(str).str.strip().str.capitalize()
+
+        # Filter only student related
+        if "is_student_news" in df.columns:
+            df = df[df["is_student_news"] == True]
+        else:
+            # if flag missing, attempt keyword filter fallback
+            df = df.copy()
+
+        # Keyword/entity filter (on top of student filter)
+        if selected_filter and selected_filter != "All":
+            mask = (
+                df["summary"].astype(str).str.contains(selected_filter, case=False, na=False) |
+                df["entities"].astype(str).str.contains(selected_filter, case=False, na=False)
+            )
+            df = df[mask]
+
+        # Sentiment filter
+        if sentiment_filter and sentiment_filter != "All":
+            sentiment_value = sentiment_filter.strip().capitalize()
+            df = df[df["sentiment"] == sentiment_value]
+
+        # Format published for display
+        if "published" in df.columns and pd.api.types.is_datetime64_any_dtype(df["published"]):
+            df["published"] = df["published"].dt.strftime("%Y-%m-%d %H:%M")
+
+        news_items = df.to_dict(orient="records")
+
+    return render_template('index.html',
+                           news=news_items,
+                           selected_filter=selected_filter,
+                           sentiment_filter=sentiment_filter)
+
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=True)
