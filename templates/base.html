@@ -1,43 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <title>TECH-ERA | AI News Platform</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech-Era | AI News Platform</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
-{% if current_user.is_authenticated %}
-<header class="header">
-    <div class="header-inner">
-        <a href="/home" class="logo">TECH-ERA</a>
-        <nav class="nav">
-            <a href="/home" class="nav-link">Latest News</a>
-            <a href="/students" class="nav-link">Student Corner</a>
-            <a href="/logout" class="nav-link btn-logout">Logout</a>
-        </nav>
-    </div>
-</header>
-{% endif %}
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <span class="menu-title">Menu</span>
+            <button class="close-btn" onclick="toggleMenu()">&times;</button>
+        </div>
 
-<div class="flash-container">
+        {% if current_user.is_authenticated %}
+        <div class="menu-profile">
+            <div class="avatar">{{ current_user.username[0].upper() }}</div>
+            <div class="menu-user-name">{{ current_user.username }}</div>
+            <div class="menu-user-email">{{ current_user.email }}</div>
+            
+            <div class="menu-stats">
+                Reads: {{ current_user.history|length }}
+            </div>
+        </div>
+        {% else %}
+        <div class="menu-profile">
+            <div class="avatar">G</div>
+            <div class="menu-user-name">Guest</div>
+            <p style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">Sign in to save history</p>
+        </div>
+        {% endif %}
+
+        <div class="menu-links">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('students') }}">🎓 Student Corner</a>
+            <div class="menu-divider"></div>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('logout') }}" class="menu-logout">🚪 Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">🔑 Login</a>
+                <a href="{{ url_for('register') }}">✨ Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="header-inner">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <a href="{{ url_for('home') }}" class="logo">TECH-ERA</a>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">🌙</span> <span id="mode-text">Mode</span>
+            </button>
+        </div>
+    </header>
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
-                <div class="flash-msg {{ category }}">
+                <div style="text-align: center; padding: 10px; background: {% if category=='error' %}#fecaca{% else %}#bbf7d0{% endif %}; color: {% if category=='error' %}#991b1b{% else %}#166534{% endif %};">
                     {{ message }}
                 </div>
             {% endfor %}
         {% endif %}
     {% endwith %}
-</div>
 
-<main class="main-content">
     {% block content %}{% endblock %}
-</main>
 
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // 1. Menu Toggle Logic
+        function toggleMenu() {
+            const menu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('overlay');
+            menu.classList.toggle('open');
+            overlay.classList.toggle('visible');
+        }
+
+        // 2. Dark/Light Mode Logic
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('mode-text');
+            if (theme === 'dark') {
+                icon.innerText = '🌙';
+                text.innerText = 'Dark';
+            } else {
+                icon.innerText = '☀️';
+                text.innerText = 'Light';
+            }
+        }
+
+        // 3. Load Saved Theme on Start
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+    </script>
 </body>
 </html>

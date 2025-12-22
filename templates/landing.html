@@ -1,22 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
-
 <div class="landing-container">
-    <div class="landing-content">
-        <h1 class="landing-title">TECH-ERA</h1>
-        <p class="landing-subtitle">The AI-Powered Real-Time Technical News Platform</p>
-        
-        <div class="landing-features">
-            <span>🚀 Latest Tech News</span>
-            <span>🤖 AI Sentiment Analysis</span>
-            <span>🎓 Student Opportunities</span>
-        </div>
+    <h1 class="landing-title">TECH-ERA</h1>
+    <p style="color:var(--text-secondary); font-size:1.25rem; margin-bottom:40px; max-width:600px;">
+        Your daily dose of tech news. <br>
+        <span style="color:var(--highlight); font-weight:bold;">AI-Powered. Real-Time. Smart.</span>
+    </p>
+    
+    <div style="display:flex; gap:20px;">
+        <a href="/login" class="btn btn-primary">Login</a>
+        <a href="/register" class="btn btn-outline">Register</a>
+    </div>
 
-        <div class="landing-buttons">
-            <a href="/login" class="btn btn-primary btn-large">Login</a>
-            <a href="/register" class="btn btn-outline btn-large">Register</a>
-        </div>
+    <div style="margin-top:40px;">
+        <span style="color:var(--text-secondary); font-size:0.9rem;">JUST BROWSING?</span><br>
+        <a href="/guest" style="color:var(--text-primary); text-decoration:underline; margin-top:5px; display:inline-block; font-weight:600;">Continue as Guest →</a>
     </div>
 </div>
-
 {% endblock %}

@@ -1,129 +1,106 @@
 {% extends "base.html" %}
-{% block content %}
 
+{% block content %}
 <div class="dashboard-grid">
     
-    <aside class="sidebar left-sidebar">
-        <div class="sidebar-card profile-card">
-            <div class="avatar">{{ user_stats.username[0] | upper }}</div>
-            <h3>{{ user_stats.username }}</h3>
-            <p class="email-text">{{ user_stats.email }}</p>
-            <div class="stat-box">
-                <span class="stat-label">Read Count</span>
-                <span class="stat-value">{{ user_stats.read_count }}</span>
-            </div>
-        </div>
-
-        <div class="sidebar-card">
-            <h4>🔍 Search & Filter</h4>
-            <form method="get" class="filter-form">
-                <div class="search-box">
-                    <input type="text" name="filter" placeholder="Search topics..." value="{{ selected_filter }}">
-                    <button type="submit" class="search-btn">Go</button>
-                </div>
-                
-                <label class="filter-label">Sentiment:</label>
+    <div class="news-feed">
+        <div class="feed-header-panel">
+            <h2 style="margin-bottom: 10px;">Latest Tech News</h2>
+            <form action="{{ url_for('home') }}" method="GET" class="top-filter-bar">
+                <input type="text" name="filter" placeholder="Search topics (e.g. AI, Google)..." value="{{ request.args.get('filter', '') }}">
                 <select name="sentiment" onchange="this.form.submit()">
-                    <option value="All" {% if sentiment_filter == 'All' %}selected{% endif %}>All</option>
-                    <option value="Positive" {% if sentiment_filter == 'Positive' %}selected{% endif %}>Positive</option>
-                    <option value="Neutral" {% if sentiment_filter == 'Neutral' %}selected{% endif %}>Neutral</option>
-                    <option value="Negative" {% if sentiment_filter == 'Negative' %}selected{% endif %}>Negative</option>
+                    <option value="All Sentiments">All Sentiments</option>
+                    <option value="Positive" {% if request.args.get('sentiment') == 'Positive' %}selected{% endif %}>Positive News Only</option>
+                    <option value="Negative" {% if request.args.get('sentiment') == 'Negative' %}selected{% endif %}>Negative News Only</option>
+                    <option value="Neutral" {% if request.args.get('sentiment') == 'Neutral' %}selected{% endif %}>Neutral</option>
                 </select>
+                <button type="submit" class="btn btn-primary">Search</button>
             </form>
-            <a href="/home" class="reset-link">Reset Filters</a>
-        </div>
-    </aside>
-
-    <section class="feed-section">
-        <div class="feed-header">
-            <h2>
-                {% if student_view %} 🎓 Student Corner
-                {% else %} 📰 Tech News Feed
-                {% endif %}
-            </h2>
-            <span class="feed-count">{{ news|length }} Articles</span>
         </div>
 
         {% if news %}
             {% for item in news %}
-            <article class="news-card">
+            <div class="news-card">
                 <div class="news-meta">
-                    <span class="source">{{ item.source }}</span>
-                    <span class="date">{{ item.published.strftime('%d %b, %H:%M') if item.published else '' }}</span>
+                    <span style="color: var(--accent); font-weight: bold;">{{ item['source'] }}</span>
+                    <span>{{ item['published'].strftime('%d %b, %H:%M') if item['published'] else '' }}</span>
                 </div>
-                
-                <h3 class="news-title">{{ item.title }}</h3>
-                
-                <div class="tags-container">
-                    {% if item.sentiment %}
-                        <span class="tag sentiment-{{ item.sentiment.lower() }}">{{ item.sentiment }}</span>
+
+                <h3 class="news-title">{{ item['title'] }}</h3>
+
+                <div style="margin-bottom: 15px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="tag sentiment-{{ item['sentiment'] }}">
+                        {{ item['sentiment'] }}
+                    </span>
+                    
+                    {% if item.get('is_student_news') %}
+                    <span class="tag student-tag">Student Opportunity</span>
                     {% endif %}
-                    {% if item.is_student_news %}
-                        <span class="tag student-tag">Student</span>
+
+                    {% if item['entities'] %}
+                        {% for entity in item['entities'].split(', ')[:3] %}
+                            <span class="tag" style="background: var(--bg-main); border: 1px solid var(--border);">#{{ entity }}</span>
+                        {% endfor %}
                     {% endif %}
                 </div>
 
-                <p class="news-summary">{{ item.summary }}</p>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {{ item['summary'] }}
+                </p>
 
-                {% if item.entities %}
-                <div class="entities-row">
-                    <span>Keywords:</span>
-                    {% for ent in item.entities.split(',')[:3] %}
-                        <span class="entity">{{ ent.strip() }}</span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <a href="{{ url_for('read_article', title=item.title, url=item.link) }}" target="_blank" class="read-btn">
-                    Read Article →
+                <a href="{{ url_for('read_article', link=item['link'], title=item['title'], sentiment=item['sentiment']) }}" 
+                   target="_blank" 
+                   class="read-btn">
+                   Read Article &rarr;
                 </a>
-            </article>
+            </div>
             {% endfor %}
         {% else %}
-            <div class="empty-state">
-                <p>No articles found. Try clearing your filters.</p>
+            <div style="text-align: center; padding: 40px;">
+                <h3>No news found 😕</h3>
+                <p>Try changing your filters or check back later.</p>
+                <a href="{{ url_for('home') }}" class="btn btn-outline">Clear Filters</a>
             </div>
         {% endif %}
-    </section>
+    </div>
 
-    <aside class="sidebar right-sidebar">
-        
-        {% if trending and not student_view %}
+    <div class="sidebar">
         <div class="sidebar-card">
-            <h4 class="alert-title">🔥 Trending Now</h4>
-            <div class="trending-list">
-                {% for topic in trending %}
-                    <span class="trend-item"># {{ topic }}</span>
-                {% endfor %}
+            <h3>🔥 Trending Now</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px;">
+                <span class="tag">#AI</span>
+                <span class="tag">#ChatGPT</span>
+                <span class="tag">#CyberSecurity</span>
+                <span class="tag">#Layoffs</span>
+                <span class="tag">#Python</span>
             </div>
         </div>
-        {% endif %}
 
-        {% if not student_view %}
-        <div class="sidebar-card reco-card">
-            <h4>⚡ Recommended</h4>
+        {% if user.is_authenticated %}
+        <div class="sidebar-card">
+            <h3>⚡ Recommended</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 15px;">Based on your reading history</p>
             
-            {% if user_stats.read_count < 2 %}
-                <p class="small-text"><i>Start reading articles to get personalized suggestions! Showing popular news:</i></p>
-            {% else %}
-                <p class="small-text"><i>Picked based on your reading history:</i></p>
-            {% endif %}
-
-            <div class="reco-list">
-                {% if recommendations %}
-                    {% for item in recommendations %}
-                    <a href="{{ url_for('read_article', title=item.title, url=item.link) }}" target="_blank" class="reco-link">
-                        {{ item.title }}
+            {% if user.history %}
+                {% for h in user.history[-3:]|reverse %}
+                <div style="margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                    <a href="#" style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">
+                        More news like "{{ h.title[:30] }}..."
                     </a>
-                    {% endfor %}
-                {% else %}
-                    <p class="small-text">No recommendations yet.</p>
-                {% endif %}
-            </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="font-size: 0.85rem;">Read articles to get personalized suggestions!</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="sidebar-card" style="text-align: center;">
+            <h3>Join Tech-Era</h3>
+            <p style="margin-bottom: 15px;">Create an account to save history and get AI recommendations.</p>
+            <a href="{{ url_for('register') }}" class="btn btn-primary full-width">Sign Up Now</a>
         </div>
         {% endif %}
+    </div>
 
-    </aside>
 </div>
-
 {% endblock %}
